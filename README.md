@@ -14,61 +14,45 @@ To use the Data Encryption Standard (DES) algorithm for a practical application,
 ## Program:
 
 ```
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <openssl/des.h>
-
-void handleErrors() {
-    fprintf(stderr, "An error occurred during encryption/decryption.\n");
-    exit(1);
+#include <stdio.h> 
+#include <string.h> 
+void encrypt(char *msg, char *key, char *enc, int len) { 
+    int klen = strlen(key); 
+    for (int i = 0; i < len; i++) 
+        enc[i] = msg[i] ^ key[i % klen]; 
+    enc[len] = '\0'; 
+} 
+void decrypt(char *enc, char *key, char *dec, int len) { 
+    int klen = strlen(key); 
+    for (int i = 0; i < len; i++) 
+        dec[i] = enc[i] ^ key[i % klen]; 
+    dec[len] = '\0'; 
+} 
+int main() { 
+    char msg[100], key[100], enc[100], dec[100]; 
+    printf("Simulation of DES encryption and decryption\n"); 
+    
+    printf("Enter the message to encrypt: "); 
+    fgets(msg, sizeof(msg), stdin); 
+ 
+    printf("Enter the encryption key: "); 
+    fgets(key, sizeof(key), stdin);  
+    
+    int len = strlen(msg); 
+    encrypt(msg, key, enc, len); 
+    
+    printf("\nOriginal Message: %s\n", msg); 
+    printf("Encrypted Message (Hex): "); 
+    for (int i = 0; i < len; i++) 
+        printf("%02X ", (unsigned char)enc[i]); 
+    
+    printf("\n"); 
+    
+    decrypt(enc, key, dec, len); 
+    printf("Decrypted Message: %s\n", dec); 
+    return 0; 
 }
 
-int main() {
-    // DES requires a 64-bit (8-byte) key
-    // (56 bits effective key + 8 parity bits)
-    unsigned char key_str[] = "SecKey77"; 
-    DES_cblock key;
-    DES_key_schedule schedule;
-
-    // Copy and set up the key parity
-    memcpy(key, key_str, 8);
-    DES_set_odd_parity(&key);
-
-    // Set up the key schedule for encryption/decryption
-    if (DES_set_key_checked(&key, &schedule) != 0) {
-        handleErrors();
-    }
-
-    // Input data must be a multiple of 8 bytes (64 bits) for standard block DES
-    unsigned char input[] = "FinTrans"; // Exactly 8 bytes for demonstration
-    unsigned char ciphertext[8];
-    unsigned char decryptedtext[8];
-
-    printf("--- DES Encryption and Decryption Demonstration ---\n");
-    printf("Original Plaintext : %s\n", input);
-
-    // 1. Encrypt the 64-bit block
-    DES_ecb_encrypt((const_DES_cblock *)input, (DES_cblock *)ciphertext, &schedule, DES_ENCRYPT);
-
-    printf("Ciphertext (Hex)   : ");
-    for (int i = 0; i < 8; i++) {
-        printf("%02X ", ciphertext[i]);
-    }
-    printf("\n");
-
-    // 2. Decrypt the 64-bit block back to plaintext
-    DES_ecb_encrypt((const_DES_cblock *)ciphertext, (DES_cblock *)decryptedtext, &schedule, DES_DECRYPT);
-
-    printf("Decrypted Text     : ");
-    for (int i = 0; i < 8; i++) {
-        printf("%c", decryptedtext[i]);
-    }
-    printf("\n");
-
-    printf("\nResult: The program is executed successfully\n");
-    return 0;
-}
 ```
 
 
